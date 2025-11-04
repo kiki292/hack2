@@ -1,0 +1,292 @@
+ <!-- index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Basic meta -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Title -->
+  <title>AI-Driven Crop Disease Prediction</title>
+
+  <!-- Bootstrap CDN for quick styling (optional) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <!-- Simple custom styles -->
+  <style>
+    /* Page background and font */
+    body {
+      background: #0b0f13;
+      color: #e6eef8;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Header area with hero image style */
+    .hero {
+      background: linear-gradient(90deg, rgba(2,6,23,0.9), rgba(4,40,18,0.85)), url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=0a0b9d3b0f9a1d5009b7a6d5b6a8a9f8') center/cover no-repeat;
+      padding: 60px 0;
+      border-bottom: 4px solid rgba(255,255,255,0.04);
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    .card-dark {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      color: #e6eef8;
+    }
+
+    /* Form file preview */
+    #preview {
+      max-width: 100%;
+      height: auto;
+      display: none;
+      border-radius: 6px;
+      margin-top: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Section titles */
+    .section-title {
+      font-weight: 600;
+      color: #cfe9d6;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 20px 0;
+      border-top: 1px solid rgba(255,255,255,0.03);
+      color: #99a3b1;
+    }
+
+    .disease-list li {
+      margin-bottom: 8px;
+    }
+
+    .muted {
+      color: #9aa7b3;
+      font-size: 0.95rem;
+    }
+
+    /* small responsive tweaks */
+    @media (max-width: 576px) {
+      .hero h1 { font-size: 1.5rem; }
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header / Hero -->
+  <header class="hero">
+    <div class="container">
+      <div class="row align-items-center">
+        <!-- Title and description -->
+        <div class="col-md-7">
+          <h1>AI-Driven Crop Disease Prediction & Management</h1>
+          <p class="muted">Upload crop images and environmental data to get instant disease predictions and recommended treatments.</p>
+          <div class="mt-3">
+            <a class="btn btn-success btn-lg" href="#predict-form">Try Predict</a>
+            <a class="btn btn-outline-light btn-lg ms-2" href="#diseases">Supported Diseases</a>
+          </div>
+        </div>
+
+        <!-- Small card with quick stats -->
+        <div class="col-md-5">
+          <div class="card card-dark p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>Model Status</strong>
+                <div class="muted">Demo (dummy model)</div>
+              </div>
+              <div class="text-end">
+                <div class="h4 mb-0">97%</div>
+                <div class="muted">sample accuracy</div>
+              </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.04)" />
+            <div class="small muted">Deployed on local server — Use Postman to test /predict endpoint.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="container my-5">
+    <div class="row g-4">
+
+      <!-- Predict form column -->
+      <div class="col-lg-7">
+        <div id="predict-form" class="card card-dark p-4">
+          <h3 class="section-title">Predict Disease (Upload Image)</h3>
+          <p class="muted">Form-data: <code>image</code> (file), <code>crop_type</code> (text), optional <code>temperature</code>, <code>humidity</code>.</p>
+
+          <!-- Form (client-side demo only) -->
+          <form id="form" onsubmit="return false;">
+            <!-- Crop type -->
+            <div class="mb-3">
+              <label class="form-label">Crop Type</label>
+              <input id="crop_type" class="form-control bg-transparent text-white" type="text" placeholder="e.g. Tomato, Wheat" />
+            </div>
+
+            <!-- Image upload -->
+            <div class="mb-3">
+              <label class="form-label">Upload Leaf Image</label>
+              <input id="image" class="form-control bg-transparent text-white" type="file" accept="image/*" />
+              <img id="preview" alt="preview" />
+            </div>
+
+            <!-- Weather fields -->
+            <div class="row">
+              <div class="col-sm-6 mb-3">
+                <label class="form-label">Temperature (°C)</label>
+                <input id="temperature" class="form-control bg-transparent text-white" type="number" step="0.1" placeholder="28.5" />
+              </div>
+              <div class="col-sm-6 mb-3">
+                <label class="form-label">Humidity (%)</label>
+                <input id="humidity" class="form-control bg-transparent text-white" type="number" step="0.1" placeholder="72" />
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2">
+              <button id="localPredict" class="btn btn-outline-light">Run Demo (Local)</button>
+              <button id="apiPredict" class="btn btn-success">Send to API (Postman demo)</button>
+            </div>
+
+            <!-- Result card -->
+            <div id="resultCard" class="card card-dark mt-4 p-3" style="display:none;">
+              <h5>Prediction Result</h5>
+              <pre id="resultJSON" style="white-space:pre-wrap;background:transparent;border:none;color:#dff0d8"></pre>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Sidebar: diseases & recommendations -->
+      <div class="col-lg-5">
+        <div class="card card-dark p-3 mb-4">
+          <h5 class="section-title">Supported Diseases</h5>
+          <ul class="disease-list">
+            <li><strong>Leaf Spot</strong> — <span class="muted">fungal</span></li>
+            <li><strong>Blight</strong> — <span class="muted">bacterial</span></li>
+            <li><strong>Rust</strong> — <span class="muted">fungal</span></li>
+            <li><strong>Mold</strong> — <span class="muted">fungal</span></li>
+          </ul>
+          <hr style="border-color: rgba(255,255,255,0.04)" />
+          <div class="muted">For full list, use API <code>GET /diseases</code>.</div>
+        </div>
+
+        <div class="card card-dark p-3">
+          <h5 class="section-title">Recommendation Example</h5>
+          <div>
+            <strong>Blight</strong>
+            <p class="muted mb-1">Treatment: Spray copper oxychloride 0.3% twice a week.</p>
+            <p class="muted">Precautions: Remove infected debris; avoid overhead irrigation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extra section: API usage hints -->
+    <div class="card card-dark p-3 mt-4">
+      <h5 class="section-title">API Usage (Postman)</h5>
+      <ol class="muted">
+        <li>POST <code>/predict</code> — form-data: <code>image</code> (file), <code>crop_type</code>, <code>temperature</code>, <code>humidity</code>.</li>
+        <li>GET <code>/diseases</code> — returns list of supported diseases.</li>
+        <li>GET <code>/recommendation/&lt;disease&gt;</code> — get treatment & precautions.</li>
+      </ol>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <strong>AI Crop Health</strong> • Demo frontend • <span class="muted">Project: Crop Disease Prediction</span>
+      </div>
+      <div class="muted">Made for demo • Open-source</div>
+    </div>
+  </footer>
+
+  <!-- Minimal JS: preview image, demo prediction, and show JSON -->
+  <script>
+    // Elements
+    const imageInput = document.getElementById('image');
+    const preview = document.getElementById('preview');
+    const localBtn = document.getElementById('localPredict');
+    const apiBtn = document.getElementById('apiPredict');
+    const resultCard = document.getElementById('resultCard');
+    const resultJSON = document.getElementById('resultJSON');
+
+    // Show image preview when user selects an image
+    imageInput.addEventListener('change', (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) { preview.style.display = 'none'; return; }
+      const url = URL.createObjectURL(file);
+      preview.src = url;
+      preview.style.display = 'block';
+    });
+
+    // Local demo prediction (no server) — just shows dummy JSON
+    localBtn.addEventListener('click', () => {
+      const crop = document.getElementById('crop_type').value || 'unknown';
+      const temp = document.getElementById('temperature').value || null;
+      const hum = document.getElementById('humidity').value || null;
+      const demo = {
+        crop: crop,
+        disease: "Leaf Spot",
+        confidence: 0.92,
+        recommendation: "Apply copper-based fungicide, remove infected leaves.",
+        weather: { temperature: temp, humidity: hum }
+      };
+      resultCard.style.display = 'block';
+      resultJSON.textContent = JSON.stringify(demo, null, 2);
+    });
+
+    // Prepare instruction to call API from Postman (this button copies sample curl to clipboard)
+    apiBtn.addEventListener('click', async () => {
+      // Sample curl instructions (local server)
+      const sample = `# Use this curl in terminal (or setup in Postman):
+curl -X POST http://127.0.0.1:5000/predict \\
+  -F "image=@/path/to/leaf.jpg" \\
+  -F "crop_type=tomato" \\
+  -F "temperature=28" \\
+  -F "humidity=78"
+`;
+      try {
+        await navigator.clipboard.writeText(sample);
+        alert('Sample curl copied to clipboard. Paste in terminal or import to Postman.');
+      } catch (e) {
+        // fallback: show sample in result card
+        resultCard.style.display = 'block';
+        resultJSON.textContent = sample;
+      }
+    });
+  </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        // FAQ Button Toggle
+        // FAQ Expander (Keyboard Shortcuts)
+        // Finsweet Cookie Consent
+    </script>
+    <script src="https://code.tidio.co/55ykfcjpj5leahxkegirylhlshn2ak1s.js" async></script>
+    <iframe height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    <div id="tidio-chat-code" title="Title" style="display:none"></div>
+    <div id="tidio-chat" style="z-index: 999999 !important; position: fixed; width: 100%; height: 100%; pointer-events: none;"></div>
+</body>
+</html>
+</body>
+</html> -->
+
+
+
+<!-- ************************************************************ -->
+ 
